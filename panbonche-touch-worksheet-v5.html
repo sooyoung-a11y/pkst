@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>나만의 네모 글씨, 모눈종이 판본체 만들기</title>
+  <style>
+    :root {
+      --bg-page: #f4f6fa;
+      --bg-card: #ffffff;
+      --ink-main: #1f2937;
+      --ink-muted: #5b667a;
+      --border-soft: #d7dfec;
+      --grid-line: #b8c4d8;
+      --guide-bg: #eef2f8;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --stamp-red: #dc2626;
+      --active-color: #1e3a8a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      line-height: 1.5;
+    }
+
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .student-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .student-meta input {
+      width: 54px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      text-align: center;
+      background: #fafbfd;
+    }
+
+    .student-meta input.name-input {
+      width: 110px;
+      text-align: left;
+    }
+
+    .rules-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .rule-chip {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .color-swatch.selected {
+      transform: scale(1.12);
+      border-color: #111827;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #2563eb;
+    }
+
+    .mode-btn, .action-btn, .tab-btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-main);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active, .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .action-btn.primary {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .action-btn.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .page-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .activity-section {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .activity-section.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    .cards-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .cards-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .char-box {
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+
+    .char-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .char-box-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .mini-clear-btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .grid-board {
+      display: grid;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border: 2px solid var(--grid-line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .grid-board.size-7 {
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+    }
+
+    .grid-board.size-9 {
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      max-width: 240px;
+    }
+
+    .cell {
+      border: 1px solid var(--grid-line);
+      background-color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(31, 41, 55, 0.35);
+      transition: background-color 0.08s ease, transform 0.06s ease;
+    }
+
+    .cell.guide-hint {
+      background-color: var(--guide-bg);
+    }
+
+    .cell:active {
+      transform: scale(0.95);
+    }
+
+    .word-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .word-input-row input {
+      padding: 7px 11px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      min-width: 180px;
+    }
+
+    .checklist-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .checklist-title {
+      font-weight: 800;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    .check-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .challenge-meta {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .five-char-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .five-char-inputs input.single-char {
+      width: 42px;
+      height: 42px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .reason-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .reason-row input {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      background: #ffffff;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    .pledge-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .pledge-box input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      background: #ffffff;
+    }
+
+    .stamp-box {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdff;
+      text-align: center;
+      min-width: 280px;
+    }
+
+    .stamp-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--stamp-red);
+      margin-bottom: 10px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      justify-content: center;
+      border: 2px solid #fca5a5;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0 auto 10px auto;
+      background: #ffffff;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .stamp-cell {
+      border: 1px solid #fecaca;
+      cursor: pointer;
+      transition: background-color 0.08s ease;
+    }
+
+    .stamp-presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .stamp-preset-btn {
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #b91c1c;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-toast {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 10px;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .stamp-box {
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="top-header">
+      <div class="title-row">
+        <h1>나만의 네모 글씨, 모눈종이 판본체 만들기</h1>
+        <div class="student-meta">
+          <span>4학년</span>
+          <input type="text" id="metaClass" placeholder="반" aria-label="반" />
+          <span>반</span>
+          <input type="text" id="metaNum" placeholder="번호" aria-label="번호" />
+          <span>번</span>
+          <span>이름:</span>
+          <input type="text" id="metaName" class="name-input" placeholder="이름 입력" aria-label="이름" />
+        </div>
+      </div>
+      <div class="rules-bar">
+        <span class="rule-chip">① 모든 획의 두께는 무조건 1칸!</span>
+        <span class="rule-chip">② 자음과 모음 사이에 1칸 비움!</span>
+        <span class="rule-chip">③ 동그라미(ㅇ)는 네 모서리를 살짝 비우기!</span>
+      </div>
+    </header>
+
+    <div class="toolbar" role="region" aria-label="색칠 도구 모음">
+      <div class="tool-group">
+        <span class="tool-label">색상:</span>
+        <button type="button" class="color-swatch selected" data-color="#1e3a8a" style="background:#1e3a8a;" title="남색" aria-label="남색"></button>
+        <button type="button" class="color-swatch" data-color="#dc2626" style="background:#dc2626;" title="빨강" aria-label="빨강"></button>
+        <button type="button" class="color-swatch" data-color="#059669" style="background:#059669;" title="초록" aria-label="초록"></button>
+        <button type="button" class="color-swatch" data-color="#d97706" style="background:#d97706;" title="주황" aria-label="주황"></button>
+        <button type="button" class="color-swatch" data-color="#7c3aed" style="background:#7c3aed;" title="보라" aria-label="보라"></button>
+        <button type="button" class="color-swatch" data-color="#111827" style="background:#111827;" title="검정" aria-label="검정"></button>
+      </div>
+
+      <div class="tool-group">
+        <button type="button" class="mode-btn active" id="modeToggleBtn">터치 색칠/지우기</button>
+        <button type="button" class="mode-btn" id="modeEraserBtn">지우개 전용</button>
+        <button type="button" class="mode-btn" id="guideToggleBtn">가이드 칸 표시: 켜짐</button>
+        <button type="button" class="action-btn danger" id="clearAllBtn">전체 지우기</button>
+      </div>
+
+      <div class="status-toast" id="saveStatus">칸을 터치하면 색이 채워지고, 다시 터치하면 지워집니다. (자동 저장됨)</div>
+    </div>
+
+    <div class="page-tabs">
+      <div class="tab-buttons" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="mainTab" role="tab" aria-selected="true">연습하기</button>
+        <button type="button" class="tab-btn" data-tab="challengeTab" role="tab" aria-selected="false">다섯글자 키워드</button>
+      </div>
+      <button type="button" class="action-btn primary" id="saveFiveImageBtn">작품 이미지로 저장 (PNG)</button>
+    </div>
+
+    <section id="mainTab" class="activity-section active" role="tabpanel">
+      <h2>1. 워밍업: 흐린 칸을 따라 색칠해 보세요 (7×7)</h2>
+      <p class="desc">직선으로 이루어진 ‘가’(ㄱ: 1~4열 / 빈칸: 5열 / ㅏ: 6~7열)와 ‘소’(ㅅ: 1~4행 / 빈칸: 5행 / ㅗ: 6~7행)를 터치해 균형을 익혀 보세요.</p>
+
+      <div class="cards-grid-2">
+        <div class="char-box">
+          <div class="char-box-header">
+            <span class="char-box-title">예시 1) 가 (7×7)</span>
+            <button type="button" class="mini-clear-btn" data-clear-group="warmup-ga">이 칸 지우기</button>
+          </div>
+          <div id="grid-warmup-ga" class="grid-board size-7" data-rows="7" data-cols="7" data-group="warmup-ga"></div>
+        </div>
+
+        <div class="char-box">
+          <div class="char-box-header">
+            <span class="char-box-title">예시 2) 소 (7×7)</span>
+            <button type="button" class="mini-clear-btn" data-clear-group="warmup-so">이 칸 지우기</button>
+          </div>
+          <div id="grid-warmup-so" class="grid-board size-7" data-rows="7" data-cols="7" data-group="warmup-so"></div>
+        </div>
+      </div>
+
+      <h2>2. 최종 작품 완성 칸 (기본 7×7 · 받침 없는 2~3글자)</h2>
+      <p class="desc">추천 단어: 나무, 바다, 구름, 소리, 우리, 아이, 시소, 무지개, 고구마 또는 내 이름 | 팁: 칸을 터치해 색을 채우고, 실수한 칸은 한 번 더 터치해 지우세요.</p>
+
+      <div class="word-input-row">
+        <label for="targetWordInput"><strong>내가 만든 단어:</strong></label>
+        <input type="text" id="targetWordInput" placeholder="예: 나무, 바다, 우리" />
+      </div>
+
+      <div class="cards-grid-3">
+        <div class="char-box">
+          <div class="char-box-header">
+            <span class="char-box-title">첫째 글자 (7×7)</span>
+            <button type="button" class="mini-clear-btn" data-clear-group="main-c1">이 칸 지우기</button>
+          </div>
+          <div id="grid-main-c1" class="grid-board size-7" data-rows="7" data-cols="7" data-group="main-c1"></div>
+        </div>
+
+        <div class="char-box">
+          <div class="char-box-header">
+            <span class="char-box-title">둘째 글자 (7×7)</span>
+            <button type="button" class="mini-clear-btn" data-clear-group="main-c2">이 칸 지우기</button>
+          </div>
+          <div id="grid-main-c2" class="grid-board size-7" data-rows="7" data-cols="7" data-group="main-c2"></div>
+        </div>
+
+        <div class="char-box">
+          <div class="char-box-header">
+            <span class="char-box-title">셋째 글자 (선택 · 7×7)</span>
+            <button type="button" class="mini-clear-btn" data-clear-group="main-c3">이 칸 지우기</button>
+          </div>
+          <div id="grid-main-c3" class="grid-board size-7" data-rows="7" data-cols="7" data-group="main-c3"></div>
+        </div>
+      </div>
+
+      <div class="checklist-box">
+        <div class="checklist-title">[자기 점검]</div>
+        <div class="check-items">
+          <label class="check-item"><input type="checkbox" class="self-check" data-chk="1" /> 모든 획의 굵기(1칸)를 지켰나요?</label>
+          <label class="check-item"><input type="checkbox" class="self-check" data-chk="2" /> 자음·모음 사이를 띄웠나요?</label>
+          <label class="check-item"><input type="checkbox" class="self-check" data-chk="3" /> 잘못 칠한 칸을 깔끔하게 지웠나요?</label>
+          <label class="check-item"><input type="checkbox" class="self-check" data-chk="4" /> 나만의 빨간 도장(초성/기호)을 완성했나요?</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="challengeTab" class="activity-section" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>다섯글자 키워드 (9×9)</h2>
+          <p class="desc">올 한 해(2026년)를 돌아보며 떠오르는 나만의 다섯 글자를 정해 판본체로 써 보세요. (예시: 정말행복해, 멋진사학년, 즐거운추억, 최고의일년, 웃음가득해 | 비율 팁: 위 4칸 자음 + 가운데 2칸 모음 + 아래 3칸 받침)</p>
+        </div>
+        <button type="button" class="action-btn primary" id="saveFiveImageBtnSection">작품 이미지로 저장 (PNG)</button>
+      </div>
+
+      <div class="challenge-meta">
+        <div class="five-char-inputs">
+          <strong>나의 다섯글자 키워드:</strong>
+          <input type="text" maxlength="1" class="single-char" id="c5_1" aria-label="첫째 글자" />
+          <input type="text" maxlength="1" class="single-char" id="c5_2" aria-label="둘째 글자" />
+          <input type="text" maxlength="1" class="single-char" id="c5_3" aria-label="셋째 글자" />
+          <input type="text" maxlength="1" class="single-char" id="c5_4" aria-label="넷째 글자" />
+          <input type="text" maxlength="1" class="single-char" id="c5_5" aria-label="다섯째 글자" />
+        </div>
+        <div class="reason-row">
+          <label for="reasonInput"><strong>이 다섯 글자를 고른 이유:</strong></label>
+          <input type="text" id="reasonInput" placeholder="2026년에 있었던 기억이나 마음을 적어 보세요." />
+        </div>
+      </div>
+
+      <div id="challengeGridsWrap" class="cards-grid-3"></div>
+
+      <div class="bottom-grid">
+        <div class="pledge-box">
+          <strong>[2026년 마무리 다짐] 2027년에는 어떤 5학년이 되고 싶나요? 한 줄로 적어 보세요.</strong>
+          <input type="text" id="pledgeInput" placeholder="나의 2027년 5학년 다짐 한 줄" />
+        </div>
+
+        <div class="stamp-box">
+          <div class="stamp-label">도장(낙관) 3×3 · 터치 또는 예시 찍기</div>
+          <div class="stamp-grid" id="stampGrid"></div>
+          <div class="stamp-presets">
+            <button type="button" class="stamp-preset-btn" data-preset="cross">십자(+)</button>
+            <button type="button" class="stamp-preset-btn" data-preset="heart">하트(♥)</button>
+            <button type="button" class="stamp-preset-btn" data-preset="star">별(★)</button>
+            <button type="button" class="stamp-preset-btn" data-preset="frame">테두리(□)</button>
+            <button type="button" class="stamp-preset-btn" data-preset="clear">지우기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "panbonche_tablet_v5";
+      let currentColor = "#1e3a8a";
+      let eraseOnlyMode = false;
+      let showGuides = true;
+
+      const gaGuides = new Set([
+        "0,0","0,1","0,2","0,3",
+        "1,3","2,3","3,3","4,3","5,3",
+        "0,5","1,5","2,5","3,5","4,5","5,5","6,5",
+        "3,6"
+      ]);
+
+      const soGuides = new Set([
+        "0,3",
+        "1,2","1,3","1,4",
+        "2,1","2,2","2,3","2,4","2,5",
+        "3,1","3,5","4,1","4,5",
+        "5,3",
+        "6,1","6,2","6,3","6,4","6,5"
+      ]);
+
+      const state = {
+        cells: {},
+        stamp: {},
+        meta: { className: "", num: "", name: "", word: "", reason: "", pledge: "", c5: ["", "", "", "", ""] },
+        checks: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.cells) Object.assign(state.cells, parsed.cells);
+          if (parsed.stamp) Object.assign(state.stamp, parsed.stamp);
+          if (parsed.meta) Object.assign(state.meta, parsed.meta);
+          if (parsed.checks) Object.assign(state.checks, parsed.checks);
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const statusEl = document.getElementById("saveStatus");
+          if (statusEl) {
+            statusEl.textContent = "저장 완료! 칸을 터치해 색을 채우거나 지울 수 있습니다.";
+          }
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function applyCellVisual(el, color) {
+        if (color) {
+          el.style.backgroundColor = color;
+          el.dataset.filled = color;
+        } else {
+          el.style.backgroundColor = "";
+          delete el.dataset.filled;
+        }
+      }
+
+      function buildGrid(containerId, rows, cols, groupKey, guideSet) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cellKey = `${groupKey}:${r},${c}`;
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.dataset.key = cellKey;
+            cell.setAttribute("role", "button");
+            cell.setAttribute("tabindex", "0");
+            cell.setAttribute("aria-label", `${r + 1}행 ${c + 1}열 칸`);
+
+            if (guideSet && guideSet.has(`${r},${c}`)) {
+              cell.dataset.guide = "1";
+              if (showGuides) {
+                cell.classList.add("guide-hint");
+              }
+            }
+
+            if (state.cells[cellKey]) {
+              applyCellVisual(cell, state.cells[cellKey]);
+            }
+
+            const onTap = function (e) {
+              e.preventDefault();
+              const existing = state.cells[cellKey];
+              if (eraseOnlyMode) {
+                if (existing) {
+                  delete state.cells[cellKey];
+                  applyCellVisual(cell, null);
+                  saveState();
+                }
+                return;
+              }
+              if (existing === currentColor) {
+                delete state.cells[cellKey];
+                applyCellVisual(cell, null);
+              } else {
+                state.cells[cellKey] = currentColor;
+                applyCellVisual(cell, currentColor);
+              }
+              saveState();
+            };
+
+            cell.addEventListener("pointerdown", onTap);
+            cell.addEventListener("keydown", function (e) {
+              if (e.key === "Enter" || e.key === " ") {
+                onTap(e);
+              }
+            });
+
+            container.appendChild(cell);
+          }
+        }
+      }
+
+      function buildChallengeGrids() {
+        const wrap = document.getElementById("challengeGridsWrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        const labels = ["첫째 글자 (9×9)", "둘째 글자 (9×9)", "셋째 글자 (9×9)", "넷째 글자 (9×9)", "다섯째 글자 (9×9)"];
+
+        for (let i = 0; i < 5; i++) {
+          const groupKey = `challenge-c${i + 1}`;
+          const card = document.createElement("div");
+          card.className = "char-box";
+
+          const header = document.createElement("div");
+          header.className = "char-box-header";
+
+          const title = document.createElement("span");
+          title.className = "char-box-title";
+          title.textContent = labels[i];
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-clear-btn";
+          btn.textContent = "이 칸 지우기";
+          btn.addEventListener("click", function () {
+            clearGroup(groupKey);
+          });
+
+          header.appendChild(title);
+          header.appendChild(btn);
+
+          const board = document.createElement("div");
+          board.id = `grid-${groupKey}`;
+          board.className = "grid-board size-9";
+
+          card.appendChild(header);
+          card.appendChild(board);
+          wrap.appendChild(card);
+
+          buildGrid(board.id, 9, 9, groupKey, null);
+        }
+      }
+
+      function buildStampGrid() {
+        const stampGrid = document.getElementById("stampGrid");
+        if (!stampGrid) return;
+        stampGrid.innerHTML = "";
+
+        for (let idx = 0; idx < 9; idx++) {
+          const key = `stamp-${idx}`;
+          const cell = document.createElement("div");
+          cell.className = "stamp-cell";
+          if (state.stamp[key]) {
+            cell.style.backgroundColor = state.stamp[key];
+          }
+          cell.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            if (eraseOnlyMode) {
+              if (state.stamp[key]) {
+                delete state.stamp[key];
+                cell.style.backgroundColor = "";
+                saveState();
+              }
+              return;
+            }
+            const colorToUse = currentColor === "#1e3a8a" ? "#dc2626" : currentColor;
+            if (state.stamp[key] === colorToUse) {
+              delete state.stamp[key];
+              cell.style.backgroundColor = "";
+            } else {
+              state.stamp[key] = colorToUse;
+              cell.style.backgroundColor = colorToUse;
+            }
+            saveState();
+          });
+          stampGrid.appendChild(cell);
+        }
+      }
+
+      function applyStampPreset(preset) {
+        const red = "#dc2626";
+        state.stamp = {};
+        const indicesByPreset = {
+          cross: [1, 3, 4, 5, 7],
+          heart: [0, 1, 2, 3, 4, 5, 7],
+          star: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          frame: [0, 1, 2, 3, 5, 6, 7, 8]
+        };
+        const indices = indicesByPreset[preset] || [];
+        indices.forEach(function (idx) {
+          state.stamp[`stamp-${idx}`] = red;
+        });
+        buildStampGrid();
+        saveState();
+      }
+
+      function clearGroup(groupKey) {
+        Object.keys(state.cells).forEach(function (k) {
+          if (k.startsWith(groupKey + ":")) {
+            delete state.cells[k];
+          }
+        });
+        document.querySelectorAll(`.cell[data-key^="${groupKey}:"]`).forEach(function (el) {
+          applyCellVisual(el, null);
+        });
+        saveState();
+      }
+
+      function exportFiveWordsImage() {
+        const canvas = document.createElement("canvas");
+        const width = 1800;
+        const height = 1160;
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#f4f6fa";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(48, 48, width - 96, height - 96);
+        ctx.strokeStyle = "#d7dfec";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(48, 48, width - 96, height - 96);
+
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "800 40px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+        ctx.fillText("다섯글자 키워드", 96, 122);
+
+        const cls = (state.meta.className || "").trim();
+        const num = (state.meta.num || "").trim();
+        const name = (state.meta.name || "").trim();
+        const metaText = `4학년 ${cls || "__"}반 ${num || "__"}번  이름: ${name || "________"}`;
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "600 26px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(metaText, width - 96, 118);
+        ctx.textAlign = "left";
+
+        const chars = state.meta.c5 || ["", "", "", "", ""];
+        const wordSummary = chars.map(function (ch) { return ch || "□"; }).join("  ");
+        ctx.fillStyle = "#1e40af";
+        ctx.font = "700 28px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+        ctx.fillText(`나의 다섯글자 키워드: ${wordSummary}`, 96, 174);
+
+        const reason = (state.meta.reason || "").trim();
+        if (reason) {
+          ctx.fillStyle = "#5b667a";
+          ctx.font = "500 22px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+          ctx.fillText(`이유: ${reason.slice(0, 56)}`, 96, 214);
+        }
+
+        const gridSize = 9;
+        const boardPx = 288;
+        const cellPx = boardPx / gridSize;
+        const gap = 36;
+        const startX = 96;
+        const startY = 250;
+
+        for (let i = 0; i < 5; i++) {
+          const groupKey = `challenge-c${i + 1}`;
+          const colIdx = i % 3;
+          const rowIdx = Math.floor(i / 3);
+          const bx = startX + colIdx * (boardPx + gap + 120);
+          const by = startY + rowIdx * (boardPx + 96);
+
+          ctx.fillStyle = "#1f2937";
+          ctx.font = "700 22px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+          const labelChar = chars[i] ? ` (${chars[i]})` : "";
+          ctx.fillText(`${i + 1}번째${labelChar}`, bx, by - 12);
+
+          for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) {
+              const key = `${groupKey}:${r},${c}`;
+              const filledColor = state.cells[key];
+              const cx = bx + c * cellPx;
+              const cy = by + r * cellPx;
+
+              ctx.fillStyle = filledColor || "#ffffff";
+              ctx.fillRect(cx, cy, cellPx, cellPx);
+
+              ctx.strokeStyle = "#b8c4d8";
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(cx, cy, cellPx, cellPx);
+            }
+          }
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(bx, by, boardPx, boardPx);
+        }
+
+        // 도장(낙관) 3x3 그리기
+        const stampX = startX + 2 * (boardPx + gap + 120);
+        const stampY = startY + (boardPx + 96) + 46;
+        const stampPx = 62;
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "700 22px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+        ctx.fillText("도장(낙관) 3×3", stampX, stampY - 12);
+        for (let idx = 0; idx < 9; idx++) {
+          const sr = Math.floor(idx / 3);
+          const sc = idx % 3;
+          const sx = stampX + sc * stampPx;
+          const sy = stampY + sr * stampPx;
+          ctx.fillStyle = state.stamp[`stamp-${idx}`] || "#ffffff";
+          ctx.fillRect(sx, sy, stampPx, stampPx);
+          ctx.strokeStyle = "#f87171";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx, sy, stampPx, stampPx);
+        }
+
+        const pledge = (state.meta.pledge || "").trim();
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "600 24px 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+        ctx.fillText(`2027년 5학년 다짐: ${pledge || "____________________________"}`, 96, height - 92);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        const safeName = (name || "작품").replace(/[\/:*?"<>|]/g, "");
+        link.download = `다섯글자_키워드_${safeName}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        const statusEl = document.getElementById("saveStatus");
+        if (statusEl) {
+          statusEl.textContent = "다섯글자 키워드 PNG 이미지를 저장했습니다.";
+        }
+      }
+
+      function bindToolbar() {
+        document.querySelectorAll(".color-swatch").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            eraseOnlyMode = false;
+            currentColor = btn.dataset.color;
+            document.querySelectorAll(".color-swatch").forEach(function (b) {
+              b.classList.remove("selected");
+            });
+            btn.classList.add("selected");
+            document.getElementById("modeToggleBtn").classList.add("active");
+            document.getElementById("modeEraserBtn").classList.remove("active");
+          });
+        });
+
+        document.getElementById("modeToggleBtn").addEventListener("click", function () {
+          eraseOnlyMode = false;
+          this.classList.add("active");
+          document.getElementById("modeEraserBtn").classList.remove("active");
+        });
+
+        document.getElementById("modeEraserBtn").addEventListener("click", function () {
+          eraseOnlyMode = true;
+          this.classList.add("active");
+          document.getElementById("modeToggleBtn").classList.remove("active");
+        });
+
+        document.getElementById("guideToggleBtn").addEventListener("click", function () {
+          showGuides = !showGuides;
+          this.textContent = `가이드 칸 표시: ${showGuides ? "켜짐" : "꺼짐"}`;
+          document.querySelectorAll('.cell[data-guide="1"]').forEach(function (el) {
+            if (showGuides) {
+              el.classList.add("guide-hint");
+            } else {
+              el.classList.remove("guide-hint");
+            }
+          });
+        });
+
+        document.getElementById("clearAllBtn").addEventListener("click", function () {
+          state.cells = {};
+          state.stamp = {};
+          document.querySelectorAll(".cell").forEach(function (el) {
+            applyCellVisual(el, null);
+          });
+          buildStampGrid();
+          saveState();
+        });
+
+        document.querySelectorAll(".mini-clear-btn[data-clear-group]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            clearGroup(btn.dataset.clearGroup);
+          });
+        });
+
+        document.querySelectorAll(".stamp-preset-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            applyStampPreset(btn.dataset.preset);
+          });
+        });
+
+        document.querySelectorAll(".tab-btn").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            const targetId = tab.dataset.tab;
+            document.querySelectorAll(".tab-btn").forEach(function (t) {
+              t.classList.remove("active");
+              t.setAttribute("aria-selected", "false");
+            });
+            tab.classList.add("active");
+            tab.setAttribute("aria-selected", "true");
+
+            document.querySelectorAll(".activity-section").forEach(function (sec) {
+              sec.classList.remove("active");
+            });
+            document.getElementById(targetId).classList.add("active");
+          });
+        });
+
+        const saveBtn1 = document.getElementById("saveFiveImageBtn");
+        const saveBtn2 = document.getElementById("saveFiveImageBtnSection");
+        if (saveBtn1) saveBtn1.addEventListener("click", exportFiveWordsImage);
+        if (saveBtn2) saveBtn2.addEventListener("click", exportFiveWordsImage);
+      }
+
+      function bindMetaAndChecks() {
+        const mapInputs = [
+          ["metaClass", "className"],
+          ["metaNum", "num"],
+          ["metaName", "name"],
+          ["targetWordInput", "word"],
+          ["reasonInput", "reason"],
+          ["pledgeInput", "pledge"]
+        ];
+
+        mapInputs.forEach(function ([elId, key]) {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          el.value = state.meta[key] || "";
+          el.addEventListener("input", function () {
+            state.meta[key] = el.value;
+            saveState();
+          });
+        });
+
+        for (let idx = 0; idx < 5; idx++) {
+          const el = document.getElementById(`c5_${idx + 1}`);
+          if (!el) continue;
+          el.value = (state.meta.c5 && state.meta.c5[idx]) || "";
+          el.addEventListener("input", function () {
+            state.meta.c5[idx] = el.value;
+            saveState();
+          });
+        }
+
+        document.querySelectorAll(".self-check").forEach(function (chk) {
+          const id = chk.dataset.chk;
+          chk.checked = Boolean(state.checks[id]);
+          chk.addEventListener("change", function () {
+            state.checks[id] = chk.checked;
+            saveState();
+          });
+        });
+      }
+
+      loadState();
+      buildGrid("grid-warmup-ga", 7, 7, "warmup-ga", gaGuides);
+      buildGrid("grid-warmup-so", 7, 7, "warmup-so", soGuides);
+      buildGrid("grid-main-c1", 7, 7, "main-c1", null);
+      buildGrid("grid-main-c2", 7, 7, "main-c2", null);
+      buildGrid("grid-main-c3", 7, 7, "main-c3", null);
+      buildChallengeGrids();
+      buildStampGrid();
+      bindToolbar();
+      bindMetaAndChecks();
+    })();
+  </script>
+</body>
+</html>
